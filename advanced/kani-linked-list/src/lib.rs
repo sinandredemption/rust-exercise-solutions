@@ -112,7 +112,9 @@ impl<T> DoublyLinkedList<T> {
                 }
             }
 
-            self.len -= 1;
+            if self.len > 0 {
+                self.len -= 1;
+            }
             Some(elem)
         }
     }
@@ -157,11 +159,28 @@ impl<T> DoublyLinkedList<T> {
                 Box::from_raw(to_remove?.as_ptr())
             };
             // connect previous and next elements together
-            let mut prev = to_remove.prev?;
-            let mut next = to_remove.next?;
-            prev.as_mut().next = Some(next);
-            next.as_mut().prev = Some(prev);
+            if let Some(mut prev) = to_remove.prev {
+                if let Some(mut next) = to_remove.next {
+                        prev.as_mut().next = Some(next);
+                        next.as_mut().prev = Some(prev);
+                } else {
+                    //return self.pop_back();
+                    prev.as_mut().next = None;
+                    self.last = Some(prev);
+                }
+            } else {
+                if let Some(mut next) = to_remove.next {
+                        //return self.pop_front();
+                        next.as_mut().prev = None; 
+                        self.first = Some(next);
+                } else {
+                    self.first = None;
+                    self.last = None;
+                }
+            }
 
+            assert!(self.len > 0);
+            self.len -= 1;
             Some(to_remove.elem)
         }
     }
@@ -259,10 +278,103 @@ mod tests {
         assert_eq!(non_existing, None);
         assert_eq!(format!("{list:?}"), "[1, 3]");
     }
+
+
+
 }
 
+#[cfg(kani)]
 mod proofs {
-    use super::*;
+    use std::assert_eq;
 
-    // TODO: write a proof for `DoublyLinkedList::remove_at`
+use super::*;
+
+#[kani::unwind(6)]
+    #[kani::proof]
+    fn prove_remove_at() {
+        let list_len: u8 = kani::any();
+        kani::assume(list_len < 5);
+
+        let mut list = DoublyLinkedList::new();
+        let mut values: Vec<u8> = Vec::new();
+
+        let mut seed: u64 = 1234;
+        while values.len() < usize::from(list_len) {
+            let val: u8 = u8::try_from(seed % 256).unwrap();
+            values.push(val);
+            list.push_back(val);
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
+        }
+
+        while !values.is_empty() {
+            let idx: usize = kani::any();
+            kani::assume(idx < values.len());
+
+            let elem = list.remove_at(idx);
+            let vref = values.remove(idx);
+            assert_eq!(elem, Some(vref));
+            assert_eq!(values.len(), list.len());
+            assert!(values.iter().eq(list.iter()));
+
+        }
+    }
+    #[kani::unwind(6)]
+    #[kani::proof]
+    fn prove_remove_at_invalid() {
+        let list_len: u8 = kani::any();
+        kani::assume(list_len < 5);
+
+        let mut list = DoublyLinkedList::new();
+        let mut values: Vec<u8> = Vec::new();
+
+        let mut seed: u64 = 1234;
+        while values.len() < usize::from(list_len) {
+            let val: u8 = u8::try_from(seed % 256).unwrap();
+            values.push(val);
+            list.push_back(val);
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
+        }
+
+        let idx: usize = kani::any();
+        kani::assume((idx >= values.len()));
+
+        let elem = list.remove_at(idx);
+        assert_eq!(elem, None);
+        assert_eq!(values.len(), list.len());
+
+        assert!(values.iter().eq(list.iter()));
+    }
+    #[test]
+    fn kani_concrete_playback_prove_remove_at_17661014503328602570() {
+        let concrete_vals: Vec<Vec<u8>> = vec![
+            // 4
+            vec![4],
+            // 3ul
+            vec![3, 0, 0, 0, 0, 0, 0, 0],
+            // 2ul
+            vec![2, 0, 0, 0, 0, 0, 0, 0],
+            // 1ul
+            vec![1, 0, 0, 0, 0, 0, 0, 0],
+            // 0ul
+            vec![0, 0, 0, 0, 0, 0, 0, 0],
+        ];
+        kani::concrete_playback_run(concrete_vals, prove_remove_at);
+    }
+
+    #[test]
+    fn kani_concrete_playback_prove_remove_at_427411129903603988() {
+        let concrete_vals: Vec<Vec<u8>> = vec![
+            // 4
+            vec![4],
+            // 1ul
+            vec![1, 0, 0, 0, 0, 0, 0, 0],
+            // 0ul
+            vec![0, 0, 0, 0, 0, 0, 0, 0],
+            // 1ul
+            vec![1, 0, 0, 0, 0, 0, 0, 0],
+            // 0ul
+            vec![0, 0, 0, 0, 0, 0, 0, 0],
+        ];
+        kani::concrete_playback_run(concrete_vals, prove_remove_at);
+    }
 }
