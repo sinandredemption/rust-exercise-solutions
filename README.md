@@ -35,6 +35,8 @@ The async chat in `advanced/async-chat/` was built with an AI mentor, configured
 | Folder | Exercise | Notes |
 |---|---|---|
 | `async-chat/` | [Async TCP Chat Server](https://rust-exercises.ferrous-systems.com/latest/book/async-chat/index.html) | Server in `src/main.rs`, client in `src/bin/client.rs`. Includes the AI mentor files. |
+| [`kani-linked-list/`](advanced/kani-linked-list/) | [Verifying Data Structures with Kani](https://rust-exercises.ferrous-systems.com/latest/book/advanced/kani-linked-list) | Guided linked-list verification and repair; includes a tutorial and AI mentor instructions. |
+| [`rust-for-linux/`](advanced/rust-for-linux/) | [Building a Linux kernel driver](https://rust-exercises.ferrous-systems.com/latest/book/advanced/building-linux-kernel-driver) | Guided Rust kernel driver exercise; Task 7 module complete, with tutorial and optional read/write exercise. |
 
 ### Rust Book projects (`book-practice/`)
 
