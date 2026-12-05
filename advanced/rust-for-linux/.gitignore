@@ -1,0 +1,18 @@
+# Local build artifacts and machine-specific VM data
+target/
+*.o
+*.ko
+*.mod
+*.mod.c
+*.cmd
+Module.symvers
+modules.order
+.tmp_versions/
+out/
+logs/
+*.qcow2
+*.img
+*.key
+vm-artifacts/
+*.swp
+*.swo
